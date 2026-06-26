@@ -61,16 +61,54 @@ convert_data_frames <- function(x) {
 
   if (is.list(x)) {
     for (idx in seq_along(x)) {
-      x[[idx]] <- convert_data_frames(x[[idx]])
+      # Preserve NULL list entries so recursion does not shift later indices.
+      x[idx] <- list(convert_data_frames(x[[idx]]))
     }
   }
 
   x
 }
 
+normalize_fullreport <- function(payload) {
+  if (!is.list(payload)) {
+    return(payload)
+  }
+
+  if (is.null(payload$estimates)) {
+    payload$estimates <- tibble::tibble()
+  }
+
+  if (is.null(payload$totals)) {
+    payload$totals <- tibble::tibble()
+  }
+
+  if (is.null(payload$subtotals) || !is.list(payload$subtotals)) {
+    payload$subtotals <- list()
+  }
+
+  if (length(payload$subtotals) > 0L) {
+    for (idx in seq_along(payload$subtotals)) {
+      if (is.null(payload$subtotals[[idx]])) {
+        payload$subtotals[idx] <- list(tibble::tibble())
+      }
+    }
+  }
+
+  if (is.null(payload$metadata) || !is.list(payload$metadata)) {
+    payload$metadata <- list()
+  }
+
+  if (is.null(payload$metadata$warnings)) {
+    payload$metadata$warnings <- list()
+  }
+
+  payload
+}
+
 parse_fullreport <- function(text) {
   payload <- jsonlite::fromJSON(text, simplifyDataFrame = TRUE)
-  convert_data_frames(payload)
+  payload <- convert_data_frames(payload)
+  normalize_fullreport(payload)
 }
 
 clean_cell_text <- function(nodes) {
