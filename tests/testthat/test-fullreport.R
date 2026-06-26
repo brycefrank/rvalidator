@@ -1,5 +1,5 @@
-test_that("fiadb_fullreport_url adds a default output format", {
-  url <- fiadb_fullreport_url(
+test_that("fullreport_url adds a default output format", {
+  url <- fullreport_url(
     list(
       snum = 2,
       wc = 102020,
@@ -12,7 +12,7 @@ test_that("fiadb_fullreport_url adds a default output format", {
   expect_match(url, "rselected=County%20code%20and%20name", fixed = TRUE)
 })
 
-test_that("fiadb_parse_fullreport converts nested data frames to tibbles", {
+test_that("parse_fullreport converts nested data frames to tibbles", {
   text <- paste0(
     '{"citation":"Example citation","estimates":[{"ESTIMATE":1.25,"GRP1":"A"}],',
     '"subtotals":{"GRP1":[{"ESTIMATE":1.25,"GRP1":"A"}]},',
@@ -21,7 +21,7 @@ test_that("fiadb_parse_fullreport converts nested data frames to tibbles", {
     '"warnings":[]}}'
   )
 
-  parsed <- rvalidator:::fiadb_parse_fullreport(text)
+  parsed <- rvalidator:::parse_fullreport(text)
 
   expect_s3_class(parsed$estimates, "tbl_df")
   expect_s3_class(parsed$subtotals$GRP1, "tbl_df")

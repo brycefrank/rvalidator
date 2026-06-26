@@ -15,10 +15,10 @@ devtools::install_github("brycefrank/rvalidator")
 library(rvalidator)
 
 # Retrieve parameter definitions
-fiadb_parameters("snum")
+parameters("snum")
 
 # Generate reports
-report <- fiadb_fullreport(
+report <- fullreport(
   list(
     snum = 2,
     wc = 102020,

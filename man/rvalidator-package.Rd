@@ -12,10 +12,5 @@ for full reports and parameter dictionary lookups.
 \author{
 \strong{Maintainer}: Bryce Frank \email{bfrank70@gmail.com}
 
-Authors:
-\itemize{
-  \item Bryce Frank \email{bfrank70@gmail.com}
-}
-
 }
 \keyword{internal}

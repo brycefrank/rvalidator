@@ -1,4 +1,4 @@
-fiadb_parameter_index <- function() {
+parameter_index <- function() {
   parameters <- c("wc", "snum", "rselected", "cselected", "pselected")
 
   tibble::tibble(
@@ -14,13 +14,13 @@ fiadb_parameter_index <- function() {
   )
 }
 
-fiadb_request <- function(base_url, path) {
+request <- function(base_url, path) {
   httr2::request(base_url) |>
     httr2::req_url_path_append(path) |>
     httr2::req_user_agent("rvalidator/0.0.0.9000")
 }
 
-fiadb_set_query <- function(req, query) {
+set_query <- function(req, query) {
   if (length(query) == 0L) {
     return(req)
   }
@@ -28,7 +28,7 @@ fiadb_set_query <- function(req, query) {
   do.call(httr2::req_url_query, c(list(req), query))
 }
 
-fiadb_set_form <- function(req, body) {
+set_form <- function(req, body) {
   if (length(body) == 0L) {
     return(req)
   }
@@ -36,7 +36,7 @@ fiadb_set_form <- function(req, body) {
   do.call(httr2::req_body_form, c(list(req), body))
 }
 
-fiadb_prepare_params <- function(params, output_format) {
+prepare_params <- function(params, output_format) {
   if (is.null(params) || !is.list(params)) {
     stop("`params` must be a named list.", call. = FALSE)
   }
@@ -54,26 +54,26 @@ fiadb_prepare_params <- function(params, output_format) {
   params
 }
 
-fiadb_convert_data_frames <- function(x) {
+convert_data_frames <- function(x) {
   if (is.data.frame(x)) {
     return(tibble::as_tibble(x))
   }
 
   if (is.list(x)) {
     for (idx in seq_along(x)) {
-      x[[idx]] <- fiadb_convert_data_frames(x[[idx]])
+      x[[idx]] <- convert_data_frames(x[[idx]])
     }
   }
 
   x
 }
 
-fiadb_parse_fullreport <- function(text) {
+parse_fullreport <- function(text) {
   payload <- jsonlite::fromJSON(text, simplifyDataFrame = TRUE)
-  fiadb_convert_data_frames(payload)
+  convert_data_frames(payload)
 }
 
-fiadb_clean_cell_text <- function(nodes) {
+clean_cell_text <- function(nodes) {
   vapply(
     nodes,
     function(node) {
@@ -84,7 +84,7 @@ fiadb_clean_cell_text <- function(nodes) {
   )
 }
 
-fiadb_parse_parameter_table <- function(text) {
+parse_parameter_table <- function(text) {
   document <- xml2::read_html(text)
   table <- xml2::xml_find_first(document, ".//table")
 
@@ -93,13 +93,13 @@ fiadb_parse_parameter_table <- function(text) {
   }
 
   rows <- xml2::xml_find_all(table, ".//tr")
-  header <- fiadb_clean_cell_text(xml2::xml_find_all(rows[[1]], ".//th|.//td"))
+  header <- clean_cell_text(xml2::xml_find_all(rows[[1]], ".//th|.//td"))
 
   values <- list()
 
   if (length(rows) > 1L) {
     values <- lapply(rows[-1], function(row) {
-      cells <- fiadb_clean_cell_text(xml2::xml_find_all(row, "./th|./td"))
+      cells <- clean_cell_text(xml2::xml_find_all(row, "./th|./td"))
 
       if (length(cells) == 0L) {
         return(NULL)
@@ -116,7 +116,7 @@ fiadb_parse_parameter_table <- function(text) {
     body <- xml2::xml_find_first(table, "./tbody")
 
     if (!inherits(body, "xml_missing")) {
-      cells <- fiadb_clean_cell_text(xml2::xml_find_all(body, "./th|./td"))
+      cells <- clean_cell_text(xml2::xml_find_all(body, "./th|./td"))
 
       if (length(cells) > 0L) {
         row_count <- length(cells) %/% length(header)
@@ -145,7 +145,7 @@ fiadb_parse_parameter_table <- function(text) {
 #'
 #' @return A length-1 character string.
 #' @export
-fiadb_base_url <- function() {
+base_url <- function() {
   "https://apps.fs.usda.gov/fiadb-api"
 }
 
@@ -158,12 +158,16 @@ fiadb_base_url <- function() {
 #'
 #' @return A length-1 character string containing the request URL.
 #' @export
-fiadb_fullreport_url <- function(params,
-                                 output_format = "NJSON",
-                                 base_url = fiadb_base_url()) {
-  params <- fiadb_prepare_params(params, output_format = output_format)
-  req <- fiadb_request(base_url, "fullreport")
-  req <- fiadb_set_query(req, params)
+fullreport_url <- function(params,
+                           output_format = "NJSON",
+                           base_url = NULL) {
+  if (is.null(base_url)) {
+    base_url <- get("base_url", mode = "function")()
+  }
+
+  params <- prepare_params(params, output_format = output_format)
+  req <- request(base_url, "fullreport")
+  req <- set_query(req, params)
   req$url
 }
 
@@ -178,18 +182,22 @@ fiadb_fullreport_url <- function(params,
 #' @return For JSON formats, a parsed list with data frames converted to
 #'   tibbles. For non-JSON formats, the raw response body as a string.
 #' @export
-fiadb_fullreport <- function(params,
-                             method = c("GET", "POST"),
-                             output_format = "NJSON",
-                             base_url = fiadb_base_url()) {
-  method <- match.arg(method)
-  params <- fiadb_prepare_params(params, output_format = output_format)
+fullreport <- function(params,
+                       method = c("GET", "POST"),
+                       output_format = "NJSON",
+                       base_url = NULL) {
+  if (is.null(base_url)) {
+    base_url <- get("base_url", mode = "function")()
+  }
 
-  req <- fiadb_request(base_url, "fullreport")
+  method <- match.arg(method)
+  params <- prepare_params(params, output_format = output_format)
+
+  req <- request(base_url, "fullreport")
   req <- switch(
     method,
-    GET = fiadb_set_query(req, params),
-    POST = fiadb_set_form(req, params)
+    GET = set_query(req, params),
+    POST = set_form(req, params)
   )
 
   response <- httr2::req_perform(req)
@@ -197,7 +205,7 @@ fiadb_fullreport <- function(params,
   format <- toupper(as.character(params$outputFormat[[1]]))
 
   if (grepl("JSON$", format)) {
-    return(fiadb_parse_fullreport(body))
+    return(parse_fullreport(body))
   }
 
   body
@@ -208,8 +216,8 @@ fiadb_fullreport <- function(params,
 #' @return A character vector of documented `/fullreport/parameters/*`
 #'   names.
 #' @export
-fiadb_parameter_names <- function() {
-  fiadb_parameter_index()$parameter
+parameter_names <- function() {
+  parameter_index()$parameter
 }
 
 #' Fetch a FIADB parameter dictionary table
@@ -222,17 +230,21 @@ fiadb_parameter_names <- function() {
 #' @return A tibble parsed from the FIADB parameter dictionary HTML table, or
 #'   the built-in parameter index when `parameter` is `NULL`.
 #' @export
-fiadb_parameters <- function(parameter = NULL,
-                             base_url = fiadb_base_url()) {
+parameters <- function(parameter = NULL,
+                       base_url = NULL) {
+  if (is.null(base_url)) {
+    base_url <- get("base_url", mode = "function")()
+  }
+
   if (is.null(parameter)) {
-    return(fiadb_parameter_index())
+    return(parameter_index())
   }
 
   if (!is.character(parameter) || length(parameter) != 1L || is.na(parameter) || !nzchar(parameter)) {
     stop("`parameter` must be a length-1 character string.", call. = FALSE)
   }
 
-  req <- fiadb_request(base_url, c("fullreport", "parameters", parameter))
+  req <- request(base_url, c("fullreport", "parameters", parameter))
   response <- httr2::req_perform(req)
-  fiadb_parse_parameter_table(httr2::resp_body_string(response))
+  parse_parameter_table(httr2::resp_body_string(response))
 }

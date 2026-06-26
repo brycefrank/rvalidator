@@ -1,6 +1,6 @@
-test_that("fiadb_parameter_names returns the documented names", {
-  names <- fiadb_parameter_names()
-  index <- fiadb_parameters()
+test_that("parameter_names returns the documented names", {
+  names <- parameter_names()
+  index <- parameters()
 
   expect_s3_class(index, "tbl_df")
   expect_equal(
@@ -10,7 +10,7 @@ test_that("fiadb_parameter_names returns the documented names", {
   expect_equal(index$parameter, names)
 })
 
-test_that("fiadb_parse_parameter_table parses HTML tables", {
+test_that("parse_parameter_table parses HTML tables", {
   html <- paste0(
     '<html><body><table>',
     '<tr><th>EVALID</th><th>EVAL_GRP</th></tr>',
@@ -19,7 +19,7 @@ test_that("fiadb_parse_parameter_table parses HTML tables", {
     '</table></body></html>'
   )
 
-  parsed <- rvalidator:::fiadb_parse_parameter_table(html)
+  parsed <- rvalidator:::parse_parameter_table(html)
 
   expect_s3_class(parsed, "tbl_df")
   expect_equal(names(parsed), c("EVALID", "EVAL_GRP"))
@@ -27,7 +27,7 @@ test_that("fiadb_parse_parameter_table parses HTML tables", {
   expect_equal(parsed$EVAL_GRP[[2]], "DELAWARE 2020")
 })
 
-test_that("fiadb_parse_parameter_table handles malformed tbody rows", {
+test_that("parse_parameter_table handles malformed tbody rows", {
   html <- paste0(
     '<html><body><table><thead>',
     '<tr><th>STATE</th><th>EVALID</th></tr>',
@@ -37,7 +37,7 @@ test_that("fiadb_parse_parameter_table handles malformed tbody rows", {
     '</tbody></table></body></html>'
   )
 
-  parsed <- rvalidator:::fiadb_parse_parameter_table(html)
+  parsed <- rvalidator:::parse_parameter_table(html)
 
   expect_equal(dim(parsed), c(2, 2))
   expect_equal(parsed$STATE[[1]], "Alabama")
