@@ -1,0 +1,24 @@
+Package: rvalidator
+Title: Programmatic access to the USDA FIADB API
+Version: 0.0.0.9000
+Depends:
+    R (>= 4.1.0)
+Authors@R: 
+    person(given = "Bryce", family = "Frank", email = "bfrank70@gmail.com", role = c("aut", "cre"))
+Author: Bryce Frank [aut, cre]
+Maintainer: Bryce Frank <bfrank70@gmail.com>
+Description: Provides R helpers for working with the USDA Forest Service
+    FIADB API, including full report requests and parameter dictionary
+    retrieval.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 8.0.0
+Imports: 
+    httr2,
+    jsonlite,
+    tibble,
+    xml2
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
