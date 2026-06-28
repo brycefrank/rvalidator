@@ -1,0 +1,77 @@
+---
+title: rvalidator
+format:
+  gfm: default
+---
+
+```{r}
+#| label: setup
+#| include: false
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+`rvalidator` provides lightweight R helpers for the USDA Forest Service
+FIADB API.
+
+## Install
+
+```{r}
+#| eval: false
+pak::pak("brycefrank/rvalidator")
+```
+
+## Examples
+
+```{r}
+library(rvalidator)
+```
+
+### Built-in Parameter Dictionary Index
+
+```{r}
+parameters()
+```
+
+### Documented Parameter Names
+
+```{r}
+parameter_names()
+```
+
+### Build A Fullreport URL
+
+```{r}
+fullreport_url(
+  list(
+    snum = 2,
+    wc = 102020,
+    rselected = "County code and name",
+    cselected = "Land Use - Major"
+  )
+)
+```
+
+### Request A Report (Live API)
+
+```{r}
+report <- fullreport(
+  list(
+    snum = 2,
+    wc = 102020,
+    rselected = "County code and name",
+    cselected = "Land Use - Major"
+  )
+)
+
+head(report$totals)
+names(report$subtotals)
+if (length(report$subtotals) > 0) {
+  head(report$subtotals[[1]])
+}
+names(report$metadata)
+```
